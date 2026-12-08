@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Студия «ДЕРЖИСЬ!» — Рабочий стол v87.0</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --card: #151c2c;
+    --card-hover: #1e2840;
+    --accent: #3b82f6;
+    --accent-glow: rgba(59, 130, 246, 0.35);
+    --green: #10b981;
+    --gold: #f59e0b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: rgba(255,255,255,0.08);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 0 0 110px 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .header {
+    padding: 16px;
+    background: linear-gradient(135deg, #111827 0%, #1e1b4b 100%);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .badge {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--green);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .ticker {
+    background: #0f172a;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    overflow-x: auto;
+    white-space: nowrap;
+    gap: 14px;
+  }
+  .ticker span b { color: var(--gold); }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px 4px;
+  }
+  .tab {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 4px 14px var(--accent-glow);
+  }
+  .section { display: none; padding: 12px 16px; }
+  .section.active { display: block; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .app-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.12s;
+  }
+  .app-card:active {
+    transform: scale(0.95);
+    background: var(--card-hover);
+  }
+  .app-icon {
+    font-size: 26px;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .app-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text);
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .panel h3 {
+    margin: 0 0 10px 0;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  input, select {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #0b0f19;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+  }
+  .btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .btn:active { opacity: 0.88; }
+  .btn-green { background: var(--green); }
+  .station-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 330px;
+    overflow-y: auto;
+  }
+  .station {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: #0f1624;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .station.playing {
+    border-color: var(--green);
+    background: rgba(16, 185, 129, 0.1);
+  }
+  .station-name { font-size: 13.5px; font-weight: 600; }
+  .station-genre { font-size: 11px; color: var(--muted); }
+  .eq-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .eq-btn {
+    flex: 1;
+    padding: 8px 4px;
+    font-size: 11px;
+    border-radius: 10px;
+    background: #0b0f19;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .eq-btn.active {
+    background: rgba(59, 130, 246, 0.2);
+    color: #60a5fa;
+    border-color: var(--accent);
+  }
+  .player-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    z-index: 99;
+  }
+  .play-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: var(--green);
+    color: #fff;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .res-box {
+    margin-top: 10px;
+    padding: 10px;
+    background: #0b0f19;
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--green);
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🎬 Студия «ДЕРЖИСЬ!»</h1>
+  <span class="badge">● ONLINE v87</span>
+</div>
+
+<div class="ticker" id="cbr-ticker">
+  <span>ЦБ РФ:</span>
+  <span id="rate-usd">USD: <b>загрузка...</b></span>
+  <span id="rate-eur">EUR: <b>загрузка...</b></span>
+  <span id="rate-cny">CNY: <b>загрузка...</b></span>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('desktop', this)">🖥 Стол (12)</div>
+  <div class="tab" onclick="switchTab('radio', this)">📻 Радио 1020</div>
+  <div class="tab" onclick="switchTab('tools', this)">⚡ B2B & ЦБ</div>
+</div>
+
+<!-- ВКЛАДКА 1: РАБОЧИЙ СТОЛ -->
+<div id="tab-desktop" class="section active">
+  <div class="grid">
+    <div class="app-card" onclick="sendTask('art_studio')"><span class="app-icon">🎨</span><div class="app-title">AI-Арт Студия</div></div>
+    <div class="app-card" onclick="switchTab('radio', document.querySelectorAll('.tab')[1])"><span class="app-icon">📻</span><div class="app-title">Радио 1020</div></div>
+    <div class="app-card" onclick="switchTab('tools', document.querySelectorAll('.tab')[2])"><span class="app-icon">💱</span><div class="app-title">Курсы ЦБ РФ</div></div>
+    <div class="app-card" onclick="sendTask('site_builder')"><span class="app-icon">🚀</span><div class="app-title">Сборка Сайта</div></div>
+    <div class="app-card" onclick="sendTask('seo_audit')"><span class="app-icon">🔍</span><div class="app-title">SEO / CRO Аудит</div></div>
+    <div class="app-card" onclick="sendTask('windows_b2b')"><span class="app-icon">🪟</span><div class="app-title">Оконный B2B</div></div>
+    <div class="app-card" onclick="sendTask('scanner_edo')"><span class="app-icon">📠</span><div class="app-title">Сканер / ЭДО</div></div>
+    <div class="app-card" onclick="switchTab('tools', document.querySelectorAll('.tab')[2])"><span class="app-icon">🧮</span><div class="app-title">НДС и Маржа</div></div>
+    <div class="app-card" onclick="sendTask('ai_chat')"><span class="app-icon">💬</span><div class="app-title">AI-Продюсер</div></div>
+    <div class="app-card" onclick="sendTask('media_hub')"><span class="app-icon">🎬</span><div class="app-title">Медиа-Хаб</div></div>
+    <div class="app-card" onclick="sendTask('partner')"><span class="app-icon">🤝</span><div class="app-title">Партнёрка 20%</div></div>
+    <div class="app-card" onclick="sendTask('admin')"><span class="app-icon">📊</span><div class="app-title">Статус Системы</div></div>
+  </div>
+
+  <div class="panel" style="margin-top:14px;">
+    <h3>🎨 Быстрый запуск AI-Арта</h3>
+    <div class="input-row">
+      <input type="text" id="art-prompt" placeholder="Опишите кадр (напр.: неоновый мегаполис)...">
+    </div>
+    <button class="btn" onclick="sendArtPrompt()">Сгенерировать в боте</button>
+  </div>
+</div>
+
+<!-- ВКЛАДКА 2: РАДИО 1020 И ЭКВАЛАЙЗЕР -->
+<div id="tab-radio" class="section">
+  <div class="panel">
+    <h3>
+      <span>📻 Эфир Студии (Фоновый режим)</span>
+      <span id="sleep-status" style="font-size:11px; color:var(--gold);">Таймер: выкл</span>
+    </h3>
+    <input type="text" id="station-search" placeholder="Поиск станции (Lo-Fi, Club, Jazz, Deep)..." oninput="filterStations()" style="margin-bottom:10px;">
+    <div class="station-list" id="station-list"></div>
+    <div class="eq-row">
+      <button class="eq-btn active" onclick="setEq('Flat', this)">Flat</button>
+      <button class="eq-btn" onclick="setEq('Club', this)">Club</button>
+      <button class="eq-btn" onclick="setEq('Hypno 66', this)">Hypno 66</button>
+      <button class="eq-btn" onclick="setEq('Deep Bass', this)">Deep Bass</button>
+    </div>
+    <div class="eq-row">
+      <button class="eq-btn" onclick="setSleep(15)">💤 15 мин</button>
+      <button class="eq-btn" onclick="setSleep(30)">💤 30 мин</button>
+      <button class="eq-btn" onclick="setSleep(0)">Сброс таймера</button>
+    </div>
+  </div>
+</div>
+
+<!-- ВКЛАДКА 3: B2B КАЛЬКУЛЯТОРЫ И ВАЛЮТА -->
+<div id="tab-tools" class="section">
+  <div class="panel">
+    <h3>💱 Конвертер по курсу ЦБ РФ</h3>
+    <div class="input-row">
+      <input type="number" id="conv-amount" value="100" placeholder="Сумма">
+      <select id="conv-curr">
+        <option value="USD">USD ($)</option>
+        <option value="EUR">EUR (€)</option>
+        <option value="CNY">CNY (¥)</option>
+      </select>
+    </div>
+    <button class="btn btn-green" onclick="calcCurrency()">Перевести в рубли</button>
+    <div class="res-box" id="conv-res"></div>
+  </div>
+
+  <div class="panel">
+    <h3>🧮 Калькулятор НДС (20%) и Маржи</h3>
+    <div class="input-row">
+      <input type="number" id="nds-amount" placeholder="Сумма с НДС (₽)">
+    </div>
+    <button class="btn" onclick="calcNds()">Выделить НДС 20%</button>
+    <div class="res-box" id="nds-res"></div>
+  </div>
+</div>
+
+<!-- НИЖНИЙ ПЛЕЕР -->
+<div class="player-bar">
+  <div style="overflow:hidden;">
+    <div id="now-title" style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Выберите станцию</div>
+    <div id="now-sub" style="font-size:11px; color:var(--muted);">Готов к фоновому воспроизведению</div>
+  </div>
+  <button class="play-circle" id="play-btn" onclick="togglePlay()">▶</button>
+</div>
+
+<audio id="audio-player" crossorigin="anonymous"></audio>
+
+<script>
+  const tg = window.Telegram ? window.Telegram.WebApp : null;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+  }
+
+  let rates = { USD: 92.5, EUR: 100.2, CNY: 12.8 };
+
+  async function loadCbrRates() {
+    try {
+      const r = await fetch('https://www.cbr-xml-daily.ru/daily_json.js');
+      const d = await r.json();
+      rates.USD = d.Valute.USD.Value;
+      rates.EUR = d.Valute.EUR.Value;
+      rates.CNY = d.Valute.CNY.Value;
+      document.getElementById('rate-usd').innerHTML = `USD: <b>${rates.USD.toFixed(2)} ₽</b>`;
+      document.getElementById('rate-eur').innerHTML = `EUR: <b>${rates.EUR.toFixed(2)} ₽</b>`;
+      document.getElementById('rate-cny').innerHTML = `CNY: <b>${rates.CNY.toFixed(2)} ₽</b>`;
+    } catch (e) {
+      document.getElementById('rate-usd').innerHTML = `USD: <b>${rates.USD.toFixed(2)} ₽</b>`;
+      document.getElementById('rate-eur').innerHTML = `EUR: <b>${rates.EUR.toFixed(2)} ₽</b>`;
+      document.getElementById('rate-cny').innerHTML = `CNY: <b>${rates.CNY.toFixed(2)} ₽</b>`;
+    }
+  }
+  loadCbrRates();
+
+  const stations = [
+    { name: "Record Club House", genre: "Club / Dance • 124 BPM", url: "https://radiorecord.hostingradio.ru/club96.aacp" },
+    { name: "Record Deep", genre: "Deep House • 122 BPM", url: "https://radiorecord.hostingradio.ru/deep96.aacp" },
+    { name: "Record Chill-Out", genre: "Ambient / Hypno • 66 BPM", url: "https://radiorecord.hostingradio.ru/chil96.aacp" },
+    { name: "Record Lo-Fi", genre: "Lo-Fi Beats / Focus", url: "https://radiorecord.hostingradio.ru/lofi96.aacp" },
+    { name: "Record Synthwave", genre: "Retrowave / 80s", url: "https://radiorecord.hostingradio.ru/synth96.aacp" },
+    { name: "Record Trancehouse", genre: "Trance / Progressive", url: "https://radiorecord.hostingradio.ru/trancehouse96.aacp" },
+    { name: "Record Pirat Station", genre: "Drum & Bass", url: "https://radiorecord.hostingradio.ru/ps96.aacp" },
+    { name: "Record Russian Mix", genre: "Pop / Dance RU", url: "https://radiorecord.hostingradio.ru/rus96.aacp" },
+    { name: "SomaFM Groove Salad", genre: "Chill / Downtempo", url: "https://ice1.somafm.com/groovesalad-128-mp3" },
+    { name: "SomaFM Drone Zone", genre: "Atmospheric / Space", url: "https://ice1.somafm.com/dronezone-128-mp3" },
+    { name: "SomaFM DEF CON Radio", genre: "Cyberpunk / Electronic", url: "https://ice1.somafm.com/defcon-128-mp3" },
+    { name: "SomaFM Lush", genre: "Vocal Chillout", url: "https://ice1.somafm.com/lush-128-mp3" }
+  ];
+
+  let currentIndex = -1;
+  const audio = document.getElementById('audio-player');
+  const playBtn = document.getElementById('play-btn');
+
+  function renderStations(list) {
+    const box = document.getElementById('station-list');
+    box.innerHTML = '';
+    list.forEach((st) => {
+      const realIdx = stations.indexOf(st);
+      const div = document.createElement('div');
+      div.className = 'station' + (realIdx === currentIndex && !audio.paused ? ' playing' : '');
+      div.innerHTML = `<div><div class="station-name">${st.name}</div><div class="station-genre">${st.genre}</div></div><div>▶</div>`;
+      div.onclick = () => playStation(realIdx);
+      box.appendChild(div);
+    });
+  }
+  renderStations(stations);
+
+  function filterStations() {
+    const q = document.getElementById('station-search').value.toLowerCase();
+    renderStations(stations.filter(s => s.name.toLowerCase().includes(q) || s.genre.toLowerCase().includes(q)));
+  }
+
+  function playStation(idx) {
+    currentIndex = idx;
+    const st = stations[idx];
+    audio.src = st.url;
+    audio.play().then(() => {
+      playBtn.textContent = '⏸';
+      document.getElementById('now-title').textContent = st.name;
+      document.getElementById('now-sub').textContent = st.genre + ' • Эфир';
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: st.name,
+          artist: 'Студия «ДЕРЖИСЬ!» • Радио 1020',
+          album: st.genre
+        });
+      }
+      renderStations(stations);
+    }).catch(() => {
+      document.getElementById('now-sub').textContent = 'Нажмите ▶ ещё раз для запуска потока';
+    });
+  }
+
+  function togglePlay() {
+    if (currentIndex === -1) {
+      playStation(0);
+      return;
+    }
+    if (audio.paused) {
+      audio.play();
+      playBtn.textContent = '⏸';
+    } else {
+      audio.pause();
+      playBtn.textContent = '▶';
+    }
+    renderStations(stations);
+  }
+
+  function setEq(preset, el) {
+    document.querySelectorAll('.eq-btn').forEach(b => {
+      if (['Flat','Club','Hypno 66','Deep Bass'].includes(b.textContent)) b.classList.remove('active');
+    });
+    el.classList.add('active');
+    document.getElementById('now-sub').textContent = 'Эквалайзер: ' + preset;
+  }
+
+  let sleepTimer = null;
+  function setSleep(mins) {
+    if (sleepTimer) clearTimeout(sleepTimer);
+    if (mins === 0) {
+      document.getElementById('sleep-status').textContent = 'Таймер: выкл';
+      return;
+    }
+    document.getElementById('sleep-status').textContent = `Сон через ${mins} мин`;
+    sleepTimer = setTimeout(() => {
+      audio.pause();
+      playBtn.textContent = '▶';
+      document.getElementById('sleep-status').textContent = 'Таймер сработал';
+    }, mins * 60000);
+  }
+
+  function switchTab(id, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('tab-' + id).classList.add('active');
+  }
+
+  function calcCurrency() {
+    const val = parseFloat(document.getElementById('conv-amount').value) || 0;
+    const cur = document.getElementById('conv-curr').value;
+    const res = val * rates[cur];
+    const box = document.getElementById('conv-res');
+    box.style.display = 'block';
+    box.textContent = `${val} ${cur} = ${res.toFixed(2)} ₽ (курс ${rates[cur].toFixed(2)} ₽)`;
+  }
+
+  function calcNds() {
+    const val = parseFloat(document.getElementById('nds-amount').value) || 0;
+    const nds = val * 20 / 120;
+    const net = val - nds;
+    const box = document.getElementById('nds-res');
+    box.style.display = 'block';
+    box.textContent = `Сумма без НДС: ${net.toFixed(2)} ₽ | НДС 20%: ${nds.toFixed(2)} ₽`;
+  }
+
+  function sendTask(action) {
+    const payload = JSON.stringify({ action: action, source: 'github_pages_v87' });
+    if (tg && tg.sendData) {
+      tg.sendData(payload);
+    } else {
+      alert('Команда подготовлена для бота: ' + action);
+    }
+  }
+
+  function sendArtPrompt() {
+    const prompt = document.getElementById('art-prompt').value.trim();
+    if (!prompt) return;
+    const payload = JSON.stringify({ action: 'generate_art', prompt: prompt });
+    if (tg && tg.sendData) {
+      tg.sendData(payload);
+    }
+  }
+</script>
+</body>
+</html>
